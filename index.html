@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anilan</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: #0c0c0e; color: #fff; padding-bottom: 70px; }
+    .hidden { display: none; }
+
+    /* Hero */
+    .hero {
+      height: 320px;
+      background: linear-gradient(to top, #0c0c0e 10%, rgba(12,12,14,0.3)),
+                  url('https://placehold.co/800x500/2b0d12/ffffff?text=Demon+Slayer') center/cover;
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 16px;
+    }
+    .hero h1 { font-size: 22px; margin-bottom: 4px; }
+    .hero p { font-size: 12px; color: #b8b8c2; margin-bottom: 12px; }
+    .btn-row { display: flex; gap: 10px; }
+    .btn-play { background: #e11d48; color: #fff; border: none; padding: 10px 20px; border-radius: 20px; font-weight: 700; }
+    .btn-list { background: transparent; color: #fff; border: 1px solid #52525b; padding: 10px 16px; border-radius: 20px; font-weight: 600; }
+
+    /* Sections */
+    .section { padding: 18px 16px 0; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .sec-head h2 { font-size: 17px; }
+    .sec-head span { color: #e11d48; font-size: 13px; }
+    .row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+    .row::-webkit-scrollbar { display: none; }
+
+    .card { position: relative; min-width: 115px; height: 170px; border-radius: 10px; overflow: hidden; background: #1c1c21; }
+    .card img { width: 100%; height: 100%; object-fit: cover; }
+    .badge { position: absolute; top: 6px; right: 6px; background: #e11d48; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+    .rank { position: absolute; bottom: 2px; left: 8px; font-size: 34px; font-weight: 900; text-shadow: 0 2px 6px #000; }
+
+    /* Player Screen */
+    .player-top { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #121214; }
+    .player-box { height: 210px; background: #1c1c21; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+    .watching { text-align: center; padding: 14px; font-size: 14px; }
+    .watching span { color: #e11d48; font-weight: 700; }
+    .tabs { display: flex; border-bottom: 1px solid #27272a; }
+    .tab { flex: 1; text-align: center; padding: 12px; color: #a1a1aa; font-weight: 600; }
+    .tab.active { color: #fff; border-bottom: 2px solid #e11d48; }
+    .pills { display: flex; gap: 10px; padding: 16px; flex-wrap: wrap; }
+    .pill { background: #27272a; color: #fff; border: none; padding: 10px 18px; border-radius: 20px; font-weight: 600; }
+    .pill.active { background: #e11d48; }
+    .ep-btn { width: 60px; height: 42px; border-radius: 10px; background: #27272a; color: #fff; border: none; font-weight: 700; }
+    .ep-btn.active { background: #e11d48; }
+
+    /* Bottom Nav */
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #121214; border-top: 1px solid #27272a; display: flex; justify-content: space-around; padding: 12px 0; }
+    .nav button { background: none; border: none; color: #a1a1aa; font-weight: 700; font-size: 13px; }
+    .nav button.active { color: #e11d48; }
+  </style>
+</head>
+<body>
+
+  <!-- HOME SCREEN -->
+  <div id="homeScreen">
+    <div class="hero">
+      <h1>Demon Slayer: Kimetsu...</h1>
+      <p>Action • Shounen • Adventure</p>
+      <div class="btn-row">
+        <button class="btn-play" onclick="openPlayer(1)">▶ Play</button>
+        <button class="btn-list" id="listBtn" onclick="toggleList()">+ My List</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><h2>Top Hits Anime</h2><span>See all</span></div>
+      <div class="row">
+        <div class="card" onclick="openPlayer(1)">
+          <img src="https://placehold.co/240x360/1c1c1e/fff?text=AOT" alt="1" />
+          <div class="badge">PG-13</div>
+          <div class="rank">1</div>
+        </div>
+        <div class="card" onclick="openPlayer(1)">
+          <img src="https://placehold.co/240x360/2c1414/fff?text=Demon+Slayer" alt="2" />
+          <div class="badge">HD</div>
+          <div class="rank">2</div>
+        </div>
+        <div class="card" onclick="openPlayer(1)">
+          <img src="https://placehold.co/240x360/1a222d/fff?text=Spy+x+Family" alt="3" />
+          <div class="badge">HD</div>
+          <div class="rank">3</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYER SCREEN -->
+  <div id="playerScreen" class="hidden">
+    <div class="player-top">
+      <button onclick="showHome()" style="background:none;border:none;color:#fff;font-size:18px;">←</button>
+      <strong id="topEpTitle">Episode 1</strong>
+    </div>
+    <div class="player-box">
+      <h3 id="playerMain">Playing Episode 1</h3>
+      <p id="playerMeta" style="color:#a1a1aa;font-size:12px;margin-top:6px;">Dub • Server D1</p>
+    </div>
+    <div class="watching">You are watching <span id="watchLabel">Episode 1</span></div>
+
+    <div class="tabs">
+      <div class="tab" id="tabSub" onclick="setAudio('Sub')">Sub</div>
+      <div class="tab active" id="tabDub" onclick="setAudio('Dub')">Dub</div>
+    </div>
+
+    <div class="pills">
+      <button class="pill active" id="srv1" onclick="setServer('Server D1')">Server D1</button>
+      <button class="pill" id="srv2" onclick="setServer('Server D2')">Server D2</button>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><h2>List of episodes</h2></div>
+      <div class="pills" style="padding:0;">
+        <button class="ep-btn active" onclick="selectEp(1, this)">1</button>
+        <button class="ep-btn" onclick="selectEp(2, this)">2</button>
+        <button class="ep-btn" onclick="selectEp(3, this)">3</button>
+        <button class="ep-btn" onclick="selectEp(4, this)">4</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button id="navHome" class="active" onclick="showHome()">Home</button>
+    <button id="navPlayer" onclick="openPlayer(currentEp)">Player</button>
+  </div>
+
+  <script>
+    let currentEp = 1, currentAudio = 'Dub', currentServer = 'Server D1', inList = false;
+
+    function updatePlayerText() {
+      document.getElementById('topEpTitle').innerText = 'Episode ' + currentEp;
+      document.getElementById('playerMain').innerText = 'Playing Episode ' + currentEp;
+      document.getElementById('watchLabel').innerText = 'Episode ' + currentEp;
+      document.getElementById('playerMeta').innerText = currentAudio + ' • ' + currentServer;
+    }
+    function openPlayer(ep) {
+      currentEp = ep;
+      updatePlayerText();
+      document.getElementById('homeScreen').classList.add('hidden');
+      document.getElementById('playerScreen').classList.remove('hidden');
+      document.getElementById('navHome').classList.remove('active');
+      document.getElementById('navPlayer').classList.add('active');
+    }
+    function showHome() {
+      document.getElementById('playerScreen').classList.add('hidden');
+      document.getElementById('homeScreen').classList.remove('hidden');
+      document.getElementById('navPlayer').classList.remove('active');
+      document.getElementById('navHome').classList.add('active');
+    }
+    function toggleList() {
+      inList = !inList;
+      document.getElementById('listBtn').innerText = inList ? '✓ My List' : '+ My List';
+    }
+    function setAudio(mode) {
+      currentAudio = mode;
+      document.getElementById('tabSub').classList.toggle('active', mode === 'Sub');
+      document.getElementById('tabDub').classList.toggle('active', mode === 'Dub');
+      updatePlayerText();
+    }
+    function setServer(srv) {
+      currentServer = srv;
+      document.getElementById('srv1').classList.toggle('active', srv === 'Server D1');
+      document.getElementById('srv2').classList.toggle('active', srv === 'Server D2');
+      updatePlayerText();
+    }
+    function selectEp(ep, el) {
+      currentEp = ep;
+      document.querySelectorAll('.ep-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      updatePlayerText();
+    }
+  </script>
+</body>
+</html>
